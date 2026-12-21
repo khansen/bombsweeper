@@ -14,7 +14,7 @@ xasm bombswpr.asm
 xasm vectors.asm
 xlnk bombswpr.s
 
-Run make test with Python 3 and XORcyst 2.1.0 to build and check the
+Run make test with Python 3 and XORcyst 2.1.1 to build and check the
 standard and demo-recording ROMs in temporary directories. The tests check
 the header, interrupt vectors, graphics and full ROM digests. After an
 intentional ROM change, review the binary differences before updating the

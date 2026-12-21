@@ -22,8 +22,8 @@ jobs:
           persist-credentials: false
       - name: Build XORcyst
         env:
-          VERSION: '2.1.0'
-          SHA256: 5a5c4ab6f7a25e729c0c4c552899b3d46a3a779fe85f23f677fc269b03c5c2aa
+          VERSION: '2.1.1'
+          SHA256: 7c3677b8ccd63e75162eafe171dc443ac7baecd3ef20ce151ab80abcf00c9c93
         run: |
           cd "$RUNNER_TEMP"
           curl -fL --retry 3 -o xorcyst.tar.gz \
@@ -33,8 +33,10 @@ jobs:
           tar -xzf xorcyst.tar.gz -C xorcyst --strip-components=1
           cd xorcyst
           ./configure --disable-maintainer-mode --prefix="$RUNNER_TEMP/install" \
-            YACC=: LEX=: HELP2MAN=: CFLAGS='-std=gnu17 -g -O2 -Werror'
+            YACC=: LEX=: HELP2MAN=: CFLAGS='-g -O2 -Werror'
           make -j2
           make install
+          test "$("$RUNNER_TEMP/install/bin/xasm" --version)" = "xasm $VERSION"
+          test "$("$RUNNER_TEMP/install/bin/xlnk" --version)" = "xlnk $VERSION"
           echo "$RUNNER_TEMP/install/bin" >> "$GITHUB_PATH"
       - run: make test
