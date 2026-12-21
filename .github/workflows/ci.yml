@@ -33,7 +33,7 @@ jobs:
           tar -xzf xorcyst.tar.gz -C xorcyst --strip-components=1
           cd xorcyst
           ./configure --disable-maintainer-mode --prefix="$RUNNER_TEMP/install" \
-            YACC=: LEX=: HELP2MAN=: CFLAGS='-g -O2 -Werror'
+            YACC=: LEX=: HELP2MAN=: CFLAGS='-std=gnu17 -g -O2 -Werror'
           make -j2
           make install
           echo "$RUNNER_TEMP/install/bin" >> "$GITHUB_PATH"
