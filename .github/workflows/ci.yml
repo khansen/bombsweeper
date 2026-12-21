@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build XORcyst
+        env:
+          VERSION: '2.1.0'
+          SHA256: 5a5c4ab6f7a25e729c0c4c552899b3d46a3a779fe85f23f677fc269b03c5c2aa
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 -o xorcyst.tar.gz \
+            "https://github.com/khansen/xorcyst/releases/download/v$VERSION/xorcyst-$VERSION.tar.gz"
+          printf '%s  %s\n' "$SHA256" xorcyst.tar.gz | shasum -a 256 -c -
+          mkdir xorcyst
+          tar -xzf xorcyst.tar.gz -C xorcyst --strip-components=1
+          cd xorcyst
+          ./configure --disable-maintainer-mode --prefix="$RUNNER_TEMP/install" \
+            YACC=: LEX=: HELP2MAN=: CFLAGS='-std=gnu17 -g -O2 -Werror'
+          make -j2
+          make install
+          echo "$RUNNER_TEMP/install/bin" >> "$GITHUB_PATH"
+      - run: make test
