@@ -2213,7 +2213,10 @@ pDemo       EQU     $75
 OldStat     EQU     $77
 JoyCount    EQU     $78
 
+; Keep the routine in both builds to preserve the original ROM layout.
+.ifdef DEMOREC
         RecordDemo:
+.endif
         lda     OldStat
         cmp     JoyStat
         bne     IsNewStat       ; joy status has changed
